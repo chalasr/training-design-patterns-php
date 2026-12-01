@@ -3,7 +3,7 @@
 namespace Pronto\Controller;
 
 use Pronto\Invoice;
-use Pronto\OrderIntake;
+use Pronto\OrderReception;
 use Pronto\OrderRepository;
 use Pronto\OrderService;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,10 +14,10 @@ use Symfony\Component\Routing\Attribute\Route;
 final class OrderController
 {
     #[Route('/orders/{channel}', methods: ['POST'])]
-    public function receive(string $channel, Request $request, OrderIntake $intake): JsonResponse
+    public function receive(string $channel, Request $request, OrderReception $reception): JsonResponse
     {
         $payload = 'phone' === $channel ? $request->getContent() : $request->toArray();
-        $order = $intake->receive($channel, $payload, new \DateTimeImmutable());
+        $order = $reception->receive($channel, $payload, new \DateTimeImmutable());
 
         return new JsonResponse(['number' => $order->number], Response::HTTP_CREATED);
     }

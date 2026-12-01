@@ -8,7 +8,7 @@ use Pronto\Notification\LoyaltyProgram;
 use Pronto\Notification\Notifications;
 use Pronto\Notification\SmsOutbox;
 use Pronto\Order\Order;
-use Pronto\OrderIntake;
+use Pronto\OrderReception;
 use Pronto\OrderRepository;
 use Pronto\OrderService;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -26,7 +26,7 @@ abstract class PizzeriaTestCase extends KernelTestCase
 
     protected function receiveOrder(string $channel, mixed $payload, \DateTimeImmutable $now): Order
     {
-        return self::getContainer()->get(OrderIntake::class)->receive($channel, $payload, $now);
+        return self::getContainer()->get(OrderReception::class)->receive($channel, $payload, $now);
     }
 
     protected function advance(int $number): Order
