@@ -3,6 +3,7 @@
 namespace Pronto\Intake;
 
 use Pronto\Menu\Menu;
+use Pronto\Menu\PizzaBuilder;
 use Pronto\Order\Customer;
 use Pronto\Order\OrderLine;
 
@@ -20,14 +21,14 @@ final class WebReader implements OrderReader
         foreach ($payload['items'] as $item) {
             if (isset($item['custom'])) {
                 $custom = $item['custom'];
-                $pizza = Menu::customPizza(
-                    $custom['size'],
-                    $custom['dough'] ?? 'classique',
-                    $custom['base'] ?? 'tomate',
-                    $custom['toppings'] ?? [],
-                    $custom['left'] ?? [],
-                    $custom['right'] ?? [],
-                );
+                $pizza = (new PizzaBuilder())
+                    ->size($custom['size'])
+                    ->dough($custom['dough'] ?? 'classique')
+                    ->base($custom['base'] ?? 'tomate')
+                    ->topping(...($custom['toppings'] ?? []))
+                    ->left(...($custom['left'] ?? []))
+                    ->right(...($custom['right'] ?? []))
+                    ->build();
             } else {
                 $pizza = Menu::pizza($item['pizza']);
             }

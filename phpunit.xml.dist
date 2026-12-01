@@ -19,7 +19,6 @@
     </testsuites>
     <groups>
         <exclude>
-            <group>tp4</group>
             <group>prototype</group>
             <group>tp5</group>
             <group>tp5-bonus</group>
