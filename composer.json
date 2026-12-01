@@ -1,0 +1,36 @@
+{
+    "name": "chalasr/training-design-patterns-php",
+    "description": "Pronto : projet de travaux pratiques de la formation Design Patterns (baksla.sh)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "ext-pdo_sqlite": "*",
+        "symfony/console": "8.1.*",
+        "symfony/dotenv": "8.1.*",
+        "symfony/framework-bundle": "8.1.*",
+        "symfony/runtime": "8.1.*",
+        "symfony/yaml": "8.1.*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/browser-kit": "8.1.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pronto\\": "src/",
+            "Katas\\": "katas/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Pronto\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "symfony/runtime": true
+        }
+    }
+}

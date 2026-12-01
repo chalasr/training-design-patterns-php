@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         defaultTestSuite="pronto"
+         displayDetailsOnTestsThatTriggerWarnings="true">
+    <php>
+        <server name="APP_ENV" value="test" force="true"/>
+        <server name="KERNEL_CLASS" value="Pronto\Kernel"/>
+    </php>
+    <testsuites>
+        <testsuite name="pronto">
+            <directory>tests</directory>
+        </testsuite>
+        <testsuite name="katas">
+            <directory suffix="Test.php">katas</directory>
+        </testsuite>
+    </testsuites>
+    <groups>
+        <exclude>
+            <group>tp1</group>
+            <group>tp2</group>
+            <group>tp3</group>
+        </exclude>
+    </groups>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+</phpunit>
