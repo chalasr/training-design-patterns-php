@@ -2,7 +2,6 @@
 
 namespace Pronto\Tests;
 
-use Pronto\Database;
 use Pronto\Invoice;
 use Pronto\Notification\KitchenScreen;
 use Pronto\Notification\LoyaltyProgram;
@@ -22,23 +21,22 @@ abstract class PizzeriaTestCase extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        Database::resetInstance();
         Notifications::reset();
     }
 
     protected function receiveOrder(string $channel, mixed $payload, \DateTimeImmutable $now): Order
     {
-        return (new OrderIntake())->receive($channel, $payload, $now);
+        return self::getContainer()->get(OrderIntake::class)->receive($channel, $payload, $now);
     }
 
     protected function advance(int $number): Order
     {
-        return (new OrderService())->advance($number);
+        return self::getContainer()->get(OrderService::class)->advance($number);
     }
 
     protected function orders(): OrderRepository
     {
-        return new OrderRepository();
+        return self::getContainer()->get(OrderRepository::class);
     }
 
     protected function invoice(Order $order): string

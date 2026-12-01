@@ -16,11 +16,9 @@ final class OrderIntake
         'PZ-CALZ' => 'calzone',
     ];
 
-    private OrderService $service;
-
-    public function __construct()
-    {
-        $this->service = new OrderService();
+    public function __construct(
+        private readonly OrderService $service,
+    ) {
     }
 
     public function receive(string $channel, mixed $payload, \DateTimeImmutable $now): Order

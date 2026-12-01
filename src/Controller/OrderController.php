@@ -14,25 +14,25 @@ use Symfony\Component\Routing\Attribute\Route;
 final class OrderController
 {
     #[Route('/orders/{channel}', methods: ['POST'])]
-    public function receive(string $channel, Request $request): JsonResponse
+    public function receive(string $channel, Request $request, OrderIntake $intake): JsonResponse
     {
         $payload = 'phone' === $channel ? $request->getContent() : $request->toArray();
-        $order = (new OrderIntake())->receive($channel, $payload, new \DateTimeImmutable());
+        $order = $intake->receive($channel, $payload, new \DateTimeImmutable());
 
         return new JsonResponse(['number' => $order->number], Response::HTTP_CREATED);
     }
 
     #[Route('/orders/{number}/advance', methods: ['POST'], requirements: ['number' => '\d+'])]
-    public function advance(int $number): JsonResponse
+    public function advance(int $number, OrderService $service): JsonResponse
     {
-        $order = (new OrderService())->advance($number);
+        $order = $service->advance($number);
 
         return new JsonResponse(['number' => $order->number, 'status' => $order->status->value]);
     }
 
     #[Route('/orders/{number}/invoice', methods: ['GET'], requirements: ['number' => '\d+'])]
-    public function invoice(int $number): Response
+    public function invoice(int $number, OrderRepository $orders): Response
     {
-        return new Response(Invoice::render((new OrderRepository())->get($number)), headers: ['Content-Type' => 'text/plain; charset=utf-8']);
+        return new Response(Invoice::render($orders->get($number)), headers: ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 }

@@ -8,6 +8,10 @@ services:
         exclude:
             - '../src/Kernel.php'
 
+    Pronto\Database:
+        arguments:
+            $path: '%env(PRONTO_DATABASE)%'
+
 when@test:
     services:
         logger:

@@ -6,6 +6,11 @@ use PHPUnit\Framework\TestCase;
 
 final class AppConfigTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        AppConfig::resetInstance();
+    }
+
     public function testTwoCallsReturnTheSameInstance(): void
     {
         $this->assertSame(AppConfig::instance(), AppConfig::instance());

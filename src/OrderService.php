@@ -9,11 +9,9 @@ use Pronto\Pricing\Pricing;
 
 final class OrderService
 {
-    private OrderRepository $orders;
-
-    public function __construct()
-    {
-        $this->orders = new OrderRepository();
+    public function __construct(
+        private readonly OrderRepository $orders,
+    ) {
     }
 
     public function place(Order $order): Order
