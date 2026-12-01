@@ -17,6 +17,16 @@
             <directory suffix="Test.php">katas</directory>
         </testsuite>
     </testsuites>
+    <groups>
+        <exclude>
+            <group>tp4</group>
+            <group>prototype</group>
+            <group>tp5</group>
+            <group>tp5-bonus</group>
+            <group>tp6</group>
+            <group>tp7</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>src</directory>

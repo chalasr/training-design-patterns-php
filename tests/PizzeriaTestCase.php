@@ -3,6 +3,7 @@
 namespace Pronto\Tests;
 
 use Pronto\Invoice;
+use Pronto\Notification\CourierBoard;
 use Pronto\Notification\KitchenScreen;
 use Pronto\Notification\LoyaltyProgram;
 use Pronto\Notification\Notifications;
@@ -57,5 +58,10 @@ abstract class PizzeriaTestCase extends KernelTestCase
     protected function loyalty(): LoyaltyProgram
     {
         return Notifications::$loyalty;
+    }
+
+    protected function courierBoard(): CourierBoard
+    {
+        return Notifications::$courierBoard;
     }
 }

@@ -47,9 +47,14 @@ Une commande contient au moins une pizza. Le téléphone du client doit être va
 `validée` → `au four` → `en livraison` → `livrée`.
 
 À chaque étape :
-- le client reçoit un SMS, par la passerelle de son pays (`SmsFrance` ou `BelSms`) ;
+- le client reçoit un SMS, par la passerelle de son pays (`SmsFrance`, `BelSms` ou `LuxSms`) ;
 - la cuisine voit la commande à sa validation et à son passage au four ;
-- à la livraison, le client gagne 1 point de fidélité par euro payé (arrondi à l'euro inférieur).
+- à la livraison, le client gagne 1 point de fidélité par euro payé (arrondi à l'euro inférieur) ;
+- (à partir du TP 5) quand la commande part en livraison, les coursiers la voient sur leur tableau : `#12 à livrer : Alice`.
+
+## Le panier du site
+
+Le client ajoute et retire des pizzas, et saisit un code promo. À partir du TP 7, il peut annuler sa dernière action, puis la rétablir.
 
 ## La facture, par pays
 

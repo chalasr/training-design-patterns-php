@@ -12,6 +12,7 @@ use Pronto\Intake\PhoneReader;
 use Pronto\Intake\WebIntake;
 use Pronto\Intake\WebReader;
 use Pronto\InvalidOrder;
+use Pronto\Menu\InvalidPizza;
 use Pronto\OrderIntake;
 
 #[Group('tp2')]
@@ -69,5 +70,28 @@ final class IntakeTest extends PizzeriaTestCase
         $this->expectException(InvalidOrder::class);
 
         $this->receiveOrder('fax', '2 reine', new \DateTimeImmutable(self::NOON));
+    }
+
+    #[Group('tp4')]
+    public function testAWebOrderCanContainAHalfAndHalfPizza(): void
+    {
+        $order = $this->receiveOrder('web', [
+            'customer' => ['name' => 'Alice', 'phone' => '+33612345678'],
+            'items' => [['custom' => ['size' => 'L', 'left' => ['jambon'], 'right' => ['chevre', 'miel']]]],
+        ], new \DateTimeImmutable(self::NOON));
+
+        $this->assertSame(1750, $order->lines[0]->pizza->price);
+        $this->assertSame(['jambon'], $order->lines[0]->pizza->leftToppings);
+    }
+
+    #[Group('tp4')]
+    public function testAWebOrderWithASingleHalfIsRefused(): void
+    {
+        $this->expectException(InvalidPizza::class);
+
+        $this->receiveOrder('web', [
+            'customer' => ['name' => 'Alice', 'phone' => '+33612345678'],
+            'items' => [['custom' => ['size' => 'L', 'left' => ['jambon']]]],
+        ], new \DateTimeImmutable(self::NOON));
     }
 }

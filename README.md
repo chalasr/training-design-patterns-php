@@ -35,7 +35,7 @@ docker compose exec php vendor/bin/phpunit
 
 Avec Docker, préfixez par `docker compose exec php` les commandes `composer` et `vendor/bin/phpunit`. Les commandes `git` se lancent normalement.
 
-Résultat attendu : `OK (19 tests, 29 assertions)`.
+Résultat attendu sur `etape-0` : `OK (19 tests, 29 assertions)`. Le nombre de tests augmente d'une étape à l'autre.
 
 ## Vérifier son travail
 
@@ -60,6 +60,13 @@ git switch -c tp2 origin/etape-1
 | [TP 1](docs/tp/tp1-singleton.md) | Singleton | `etape-0` | `etape-1` |
 | [TP 2](docs/tp/tp2-factory-method.md) | Factory Method | `etape-1` | `etape-2` |
 | [TP 3](docs/tp/tp3-abstract-factory.md) | Abstract Factory | `etape-2` | `etape-3` |
+| [TP 4](docs/tp/tp4-builder.md) | Builder | `etape-3` | `etape-4` |
+| [Kata](docs/tp/kata-prototype.md) | Prototype | votre branche du TP 4 | `etape-5` |
+| [TP 5](docs/tp/tp5-observer.md) | Observer | `etape-4` | `etape-5` |
+| [TP 6](docs/tp/tp6-strategy.md) | Strategy | `etape-5` | `etape-6` |
+| [TP 7](docs/tp/tp7-command.md) | Command | `etape-6` | `etape-7` |
+
+Le matin du jour 2, récupérez les nouvelles branches avant de changer de branche : `git fetch`.
 
 En retard ou bloqué ? Repartez de la solution : `git switch -c tp2 origin/etape-1`. Chaque branche contient un `SOLUTION.md` qui explique ses choix. Pour voir ce qu'une étape a changé : `git diff origin/etape-1 origin/etape-2`.
 

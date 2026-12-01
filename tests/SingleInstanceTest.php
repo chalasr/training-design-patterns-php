@@ -20,7 +20,7 @@ final class SingleInstanceTest extends KernelTestCase
     public function testEachObjectReceivesWhatItNeedsInItsConstructor(): void
     {
         $this->assertSame([Database::class], $this->constructorTypes(OrderRepository::class));
-        $this->assertSame([OrderRepository::class], $this->constructorTypes(OrderService::class));
+        $this->assertContains(OrderRepository::class, $this->constructorTypes(OrderService::class));
         $this->assertSame([OrderService::class], $this->constructorTypes(OrderIntake::class));
     }
 

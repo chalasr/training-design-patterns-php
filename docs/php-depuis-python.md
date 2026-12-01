@@ -99,6 +99,29 @@ final class WebIntake extends OrderIntake      // extends : hérite
 
 Différence majeure avec Python : **une classe doit déclarer `implements`**. Le duck typing ne suffit pas quand un paramètre est typé par une interface.
 
+## Pour le jour 2
+
+| Python | PHP |
+|---|---|
+| `def topping(self, *toppings)` | `public function topping(string ...$toppings): self` (`$toppings` est un tableau) |
+| `builder.topping(*items)` | `$builder->topping(...$items)` |
+| `return self` (pour enchaîner) | `return $this;` |
+| `copy.copy(cart)` | `clone $cart` (copie superficielle : les objets contenus sont partagés) |
+| `__deepcopy__` | `__clone()`, appelée sur la copie juste après `clone` |
+| `__call__` | `__invoke()` : l'objet s'appelle comme une fonction, `$notifier($event)` |
+| `lambda event: ...` | `fn ($event) => ...` (une seule expression), ou `function ($event) { ... }` |
+| une fonction qui lit une variable extérieure | `function ($event) use ($received) { ... }` ; pour la modifier : `use (&$received)` |
+| `Callable[[Event], None]` | `callable` |
+| `class OrderStatus(str, Enum)` | `enum OrderStatus: string` ; `OrderStatus::Placed->value` vaut `'validée'` |
+| `[*a, *b]` | `[...$a, ...$b]`, ou `array_push($a, ...$b)` pour ajouter à `$a` |
+
+Trois pièges :
+- `foreach ($lines as $line) { $line = ...; }` ne change pas le tableau : `$line` est une copie de la variable. Écrivez `$lines[$i] = ...`, ou utilisez `array_map()`.
+- Une propriété et une méthode peuvent porter le même nom : `$this->size` et `size()` ne se gênent pas.
+- Une propriété `readonly` ne peut être écrite qu'une fois, dans le constructeur. Un objet qui doit retenir quelque chose plus tard ne la déclare pas `readonly`.
+
+Différence importante avec Python : **un tableau PHP est une valeur**. L'affecter ou le copier le duplique, comme une chaîne. Les **objets**, eux, sont partagés, comme en Python.
+
 ## Ce que fait Symfony dans ce projet
 
 Une seule chose vous concerne : **le conteneur de services**. Quand une classe demande un objet dans son constructeur, Symfony le crée et le lui passe (on dit « l'injecte »). Il crée chaque service **une seule fois** et le partage. C'est configuré dans `config/services.yaml`, et vous n'aurez que quelques lignes à y écrire, données dans les énoncés.
