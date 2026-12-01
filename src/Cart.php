@@ -40,7 +40,22 @@ final class Cart
         throw new NotInCart($pizzaName);
     }
 
-    public function applyCoupon(string $code): void
+    public function withdraw(string $pizzaName, int $quantity): void
+    {
+        foreach ($this->lines as $i => $line) {
+            if ($line->pizza->name === $pizzaName) {
+                $line->quantity -= $quantity;
+                if ($line->quantity <= 0) {
+                    array_splice($this->lines, $i, 1);
+                }
+
+                return;
+            }
+        }
+        throw new NotInCart($pizzaName);
+    }
+
+    public function applyCoupon(?string $code): void
     {
         $this->promoCode = $code;
     }

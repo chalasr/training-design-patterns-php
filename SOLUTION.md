@@ -1,18 +1,18 @@
-# Étape 6 : solution du TP 6 (Strategy)
+# Étape 7 : solution du TP 7 (Command)
 
-- `Promotion` est l'interface de la **stratégie** : une seule méthode, `discount()`.
-- Chaque promotion est une petite classe, avec ses paramètres dans le constructeur : le pourcentage, l'heure, le montant par pizza. Le code de chaque branche du `if/elseif` y a été déplacé tel quel.
-- `Pricing::computeTotal()` est le **contexte**. Il demande la promotion du code, appelle `discount()`, puis calcule la livraison et le total comme avant. Il ne connaît plus aucune règle de promotion.
-- `MARDI` s'est ajouté avec une classe, `TuesdayDeal`, et une ligne dans le `match`.
+- `CartCommand` est l'interface de la **commande** : `execute()` et `undo()`.
+- Chaque action du panier est un objet qui sait s'exécuter et se défaire :
+  - `AddPizza` retire, à l'annulation, la quantité qu'elle a ajoutée, grâce à `Cart::withdraw()`. Pas toute la ligne : les reines ajoutées avant restent ;
+  - `RemovePizza` retient, au moment de s'exécuter, la quantité qu'elle retire ;
+  - `ApplyCoupon` retient le code précédent, éventuellement `null`.
+- `CartHistory` est l'**invocateur** : deux piles, les commandes faites et les annulées. Il ne sait pas ce qu'est une pizza : il ne connaît qu'`execute()` et `undo()`.
+- Une nouvelle action vide la pile des annulées : on ne peut pas rétablir une action qui ne suit plus la dernière.
 
-## Le `match` de `promotion()`, n'est-ce pas un `if` déguisé ?
+## Mémoriser l'action ou l'état ?
 
-Il reste un choix par code, mais il ne contient plus que des noms et des paramètres. Le calcul est dans chaque classe, testable seul : `(new HappyHour(10, 18))->discount($order)`. On pourrait aller plus loin : charger les promotions depuis une base, pour que le marketing en crée sans développeur. Le `match` deviendrait une table.
+- **Command** : chaque action sait se défaire. C'est léger, mais chaque `undo()` est à écrire et à tester.
+- **Memento**, un autre pattern : on garde une copie du panier avant chaque action, avec `clone` (le kata Prototype). C'est simple à écrire, mais coûteux pour un gros objet.
 
-## Classe ou fonction ?
+## Une commande, ça se met en file
 
-Une promotion sans état et à une seule méthode pourrait être une fonction anonyme. La classe se justifie par ses paramètres, par le type `Promotion` qui documente le contrat, et par la place qu'elle laisse à une deuxième méthode, comme un libellé à afficher sur la facture.
-
-## Ce qui reste
-
-Le panier se modifie directement et ne garde aucune trace. Le TP 7 ajoute l'annulation.
+Une commande est un objet : on peut la garder, la journaliser, l'envoyer dans une file pour plus tard. C'est le principe de Symfony Messenger. Les migrations Doctrine sont aussi des commandes avec annulation : `up()` et `down()`.
