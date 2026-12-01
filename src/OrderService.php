@@ -2,16 +2,17 @@
 
 namespace Pronto;
 
-use Pronto\Country\CountryKits;
-use Pronto\Notification\Notifications;
 use Pronto\Order\Order;
 use Pronto\Order\OrderStatus;
 use Pronto\Pricing\Pricing;
+use Pronto\Tracking\OrderStatusChanged;
+use Pronto\Tracking\Publisher;
 
 final class OrderService
 {
     public function __construct(
         private readonly OrderRepository $orders,
+        private readonly Publisher $publisher,
     ) {
     }
 
@@ -19,8 +20,7 @@ final class OrderService
     {
         Pricing::computeTotal($order);
         $this->orders->add($order);
-        Notifications::$kitchenScreen->display("#{$order->number} : {$order->pizzaCount()} pizza(s)");
-        CountryKits::for($order->customer->country)->createSmsGateway()->send($order->customer->phone, "Pronto : commande n° {$order->number} validée.");
+        $this->publisher->notify(new OrderStatusChanged($order));
 
         return $order;
     }
@@ -33,14 +33,7 @@ final class OrderService
         }
         $order->status = $order->status->next();
         $this->orders->save($order);
-
-        if (OrderStatus::InOven === $order->status) {
-            Notifications::$kitchenScreen->display("#{$order->number} au four");
-        }
-        CountryKits::for($order->customer->country)->createSmsGateway()->send($order->customer->phone, "Pronto : votre commande n° {$order->number} est {$order->status->value}.");
-        if (OrderStatus::Delivered === $order->status) {
-            Notifications::$loyalty->addPoints($order->customer->phone, intdiv(Pricing::computeTotal($order)->amount(), 100));
-        }
+        $this->publisher->notify(new OrderStatusChanged($order));
 
         return $order;
     }

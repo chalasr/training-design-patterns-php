@@ -12,6 +12,13 @@ services:
         arguments:
             $path: '%env(PRONTO_DATABASE)%'
 
+    Pronto\Tracking\Publisher:
+        calls:
+            - subscribe: ['@Pronto\Tracking\KitchenDisplay']
+            - subscribe: ['@Pronto\Tracking\SmsNotifier']
+            - subscribe: ['@Pronto\Tracking\LoyaltyRewarder']
+            - subscribe: ['@Pronto\Tracking\CourierDispatch']
+
 when@test:
     services:
         logger:

@@ -11,6 +11,11 @@ final class Cart
     public array $lines = [];
     public ?string $promoCode = null;
 
+    public function __clone()
+    {
+        $this->lines = array_map(static fn (OrderLine $line) => clone $line, $this->lines);
+    }
+
     public function add(string $pizzaName, int $quantity = 1): void
     {
         foreach ($this->lines as $line) {
