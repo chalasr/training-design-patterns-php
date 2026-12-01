@@ -2,6 +2,8 @@
 
 namespace Pronto;
 
+use Pronto\Country\CountryKits;
+use Pronto\Country\UnservedCountry;
 use Pronto\Intake\OrderReader;
 use Pronto\Order\Order;
 
@@ -24,16 +26,13 @@ abstract class OrderIntake
         if (!$received->lines) {
             throw new InvalidOrder('Une commande contient au moins une pizza');
         }
-        if ('FR' === $customer->country) {
-            if (!preg_match('/^\+33[1-9]\d{8}$/', $customer->phone)) {
-                throw new InvalidOrder("Numéro français invalide : {$customer->phone}");
-            }
-        } elseif ('BE' === $customer->country) {
-            if (!preg_match('/^\+32\d{8,9}$/', $customer->phone)) {
-                throw new InvalidOrder("Numéro belge invalide : {$customer->phone}");
-            }
-        } else {
-            throw new InvalidOrder("Pays non desservi : {$customer->country}");
+        try {
+            $kit = CountryKits::for($customer->country);
+        } catch (UnservedCountry $e) {
+            throw new InvalidOrder($e->getMessage(), previous: $e);
+        }
+        if (!$kit->createPhoneValidator()->isValid($customer->phone)) {
+            throw new InvalidOrder("Numéro invalide : {$customer->phone}");
         }
 
         return $this->service->place(new Order($customer, $this->channel(), $now, $received->lines, $received->promoCode));

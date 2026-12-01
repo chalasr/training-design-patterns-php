@@ -1,15 +1,22 @@
-# Étape 2 : solution du TP 2 (Factory Method)
+# Étape 3 : solution du TP 3 (Abstract Factory)
 
-- **Le produit** : `OrderReader`. Un lecteur par format : `WebReader`, `PhoneReader`, `PartnerReader`, `KioskReader`. Chacun contient tel quel le code d'une branche de l'ancien `if/elseif`.
-- **Le créateur** : `OrderIntake`, devenue abstraite. `receive()` garde le traitement commun (vérifier, enregistrer) et obtient son lecteur par la **méthode de fabrication** `createReader()`.
-- **Les créateurs concrets** : `WebIntake`, `PhoneIntake`, `PartnerIntake`, `KioskIntake`. Ils ne font que deux choses : dire leur canal, fabriquer leur lecteur.
-- La borne s'est ajoutée **sans toucher au traitement commun** : deux classes, et une ligne dans `OrderReception`.
-- `OrderReception` choisit l'intake du canal. Ce choix vit dans une classe à part, pas dans le contrôleur : le contrôleur HTTP et les tests passent par le même point d'entrée.
+- `src/Country/` regroupe la famille de chaque pays :
+  - les trois produits : `PhoneValidator`, `SmsGateway`, `InvoiceFormatter` ;
+  - la fabrique abstraite `CountryKit` ;
+  - les fabriques concrètes `FranceKit`, `BelgiumKit`, `LuxembourgKit`.
+- Les trois `if` sur le pays ont disparu. Chaque endroit demande la fabrique du pays à `CountryKits::for()`, puis le produit dont il a besoin. Un client belge ne peut plus recevoir un SMS français avec une facture belge : tout vient de la même fabrique.
+- Le Luxembourg s'ajoute avec deux classes (`LuxembourgKit`, `LuxSmsGateway`) et une ligne dans `CountryKits`. `OrderIntake`, `OrderService` et `Invoice` n'ont pas changé.
 
-## Fallait-il des sous-classes ?
+## `CountryKits::for()` est statique : est-ce un Singleton déguisé ?
 
-Pas forcément. `OrderIntake` pourrait recevoir son lecteur dans le constructeur : on aurait une seule classe et quatre configurations. C'est souvent plus simple. La sous-classe se justifie quand chaque variante redéfinit **plusieurs** choses, ou quand le framework impose l'héritage.
+Non. `Database::instance()` gardait un **état** partagé : une connexion, des données. `CountryKits::for()` ne garde rien : il crée une fabrique neuve à chaque appel. Un appel statique sans état ne fuit pas d'un test à l'autre. Il reste moins souple qu'une dépendance injectée : on ne peut pas le remplacer dans un test.
 
-## Fourni pour le TP 3
+## Fallait-il une fabrique ?
 
-Les interfaces de `src/Country/` et l'exception `UnservedCountry`.
+- Le validateur et la facture sont surtout de la **donnée** : un motif, un nom de société, un taux.
+- La fabrique se justifie par les passerelles SMS : en production, chacune parle à une API différente. C'est du **comportement**.
+- Elle se justifie surtout par la règle : la famille vient d'un seul endroit.
+
+## Ce qui reste
+
+`OrderService` appelle encore en dur la passerelle SMS, l'écran de la cuisine et la fidélité. Le jour 2 s'en occupe.

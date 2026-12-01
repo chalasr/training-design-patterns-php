@@ -2,6 +2,7 @@
 
 namespace Pronto;
 
+use Pronto\Country\CountryKits;
 use Pronto\Order\Order;
 use Pronto\Pricing\Pricing;
 
@@ -15,15 +16,9 @@ final class Invoice
     public static function render(Order $order): string
     {
         $total = Pricing::computeTotal($order);
-        if ('FR' === $order->customer->country) {
-            $header = 'Pronto France SAS - 12 rue de la Pâte, 75011 Paris';
-            $vatRate = 10;
-        } elseif ('BE' === $order->customer->country) {
-            $header = 'Pronto Belgique SRL - 4 rue de la Mozzarella, 1000 Bruxelles';
-            $vatRate = 6;
-        } else {
-            throw new \InvalidArgumentException("Pays non desservi : {$order->customer->country}");
-        }
+        $formatter = CountryKits::for($order->customer->country)->createInvoiceFormatter();
+        $header = $formatter->header();
+        $vatRate = $formatter->vatRate();
 
         $vat = intdiv($total->amount() * $vatRate, 100 + $vatRate);
         $lines = [$header, "Commande n° {$order->number}"];

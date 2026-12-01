@@ -2,6 +2,7 @@
 
 namespace Pronto;
 
+use Pronto\Country\CountryKits;
 use Pronto\Notification\Notifications;
 use Pronto\Order\Order;
 use Pronto\Order\OrderStatus;
@@ -19,7 +20,7 @@ final class OrderService
         Pricing::computeTotal($order);
         $this->orders->add($order);
         Notifications::$kitchenScreen->display("#{$order->number} : {$order->pizzaCount()} pizza(s)");
-        Notifications::sendSms($order->customer->phone, "Pronto : commande n° {$order->number} validée.", $order->customer->country);
+        CountryKits::for($order->customer->country)->createSmsGateway()->send($order->customer->phone, "Pronto : commande n° {$order->number} validée.");
 
         return $order;
     }
@@ -36,7 +37,7 @@ final class OrderService
         if (OrderStatus::InOven === $order->status) {
             Notifications::$kitchenScreen->display("#{$order->number} au four");
         }
-        Notifications::sendSms($order->customer->phone, "Pronto : votre commande n° {$order->number} est {$order->status->value}.", $order->customer->country);
+        CountryKits::for($order->customer->country)->createSmsGateway()->send($order->customer->phone, "Pronto : votre commande n° {$order->number} est {$order->status->value}.");
         if (OrderStatus::Delivered === $order->status) {
             Notifications::$loyalty->addPoints($order->customer->phone, intdiv(Pricing::computeTotal($order)->amount(), 100));
         }
